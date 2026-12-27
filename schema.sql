@@ -56,7 +56,9 @@ alter table users add column if not exists blocked_at timestamptz;
 create unique index if not exists users_by_login on users (kind, lower(login));
 -- The account the language's own packages belong to. Nobody can sign in to a team; maintainers make its tokens.
 insert into users (kind, login, display_name, bio, verified_at)
-  values ('team', 'lynx', 'Lynx Team', 'The people who make Lynx and Den.', now()) on conflict do nothing;
+  values ('team', 'lynx', 'Team Lynx', 'The people who make Lynx and Den.', now()) on conflict do nothing;
+-- Its first name
+update users set display_name = 'Team Lynx' where kind = 'team' and login = 'lynx' and display_name = 'Lynx Team';
 
 alter table tokens add column if not exists admin boolean not null default false;
 alter table tokens add column if not exists expires_at timestamptz;

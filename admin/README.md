@@ -15,7 +15,7 @@ Setup opens the browser. Sign in with the GitHub account of a maintainer, compar
 den-admin                              # every command
 den-admin status
 den-admin verify ada                   # the badge
-den-admin create-token team:lynx CI    # to publish as Lynx Team
+den-admin create-token team:lynx CI    # to publish as Team Lynx
 den-admin remove bad-package           # asks first
 ```
 

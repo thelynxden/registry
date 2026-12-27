@@ -159,7 +159,8 @@ test("only maintainers administer, and only with an admin sign-in", async () => 
 
 test("maintainers verify, block, move, feature and remove", async () => {
   const root = await signIn(db, 9, "root"), run = (action: string, input = {}) => administer(db, root, action, input);
-  assert.equal((await findAccount(db, "team:lynx"))!.verified, true);
+  const lynx = (await findAccount(db, "team:lynx"))!;
+  assert.deepEqual([lynx.name, lynx.verified], ["Team Lynx", true]);
   await run("verify", { account: "ada" });
   assert.equal((await findAccount(db, "ADA"))!.verified, true);
   assert.deepEqual((await list(db, { verified: true })).total, 3);
@@ -199,7 +200,7 @@ test("names cannot pretend to be the project, and a login has one owner", async 
   const ada = await signIn(db, 1, "ada");
   await updateProfile(db, ada, "  Ada   Lovelace ", "Maths.\nEngines.");
   assert.deepEqual([(await findAccount(db, "ada"))!.name, (await findAccount(db, "ada"))!.bio], ["Ada Lovelace", "Maths. Engines."]);
-  for (const bad of ["Lynx Team", "LYNX-TEAM", "Ｌｙｎｘ Team", "Ada ✓", "Ada (official)", "The official one", "Ada\u202e", "<b>", "x".repeat(41)]) await assert.rejects(updateProfile(db, ada, bad, ""), refused(400), bad);
+  for (const bad of ["Team Lynx", "teamlynx", "Lynx Team", "LYNX-TEAM", "Ｌｙｎｘ Team", "Ada ✓", "Ada (official)", "The official one", "Ada\u202e", "<b>", "x".repeat(41)]) await assert.rejects(updateProfile(db, ada, bad, ""), refused(400), bad);
   await updateProfile(db, ada, "", "");
   assert.equal((await findAccount(db, "ada"))!.name, "ada");
   const other = await signIn(db, 77, "Ada");

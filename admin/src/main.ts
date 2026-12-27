@@ -77,7 +77,7 @@ const COMMANDS: Record<string, Command> = {
   block: change("Accounts", "block <account>", "Sign an account out and keep it out", r => `${strong(r.account)} is blocked. Its packages are still there.`),
   unblock: change("Accounts", "unblock <account>", "Let it in again", r => `${strong(r.account)} can sign in again`),
   edit: { group: "Accounts", usage: "edit <account> --name <text> --bio <text>", about: "Change a display name or description", args: [1, 1], async run([account], { name, bio }) {
-    if (name === undefined && bio === undefined) throw new Problem("Say what to change.", "For example: den-admin edit team:lynx --name \"Lynx Team\"");
+    if (name === undefined && bio === undefined) throw new Problem("Say what to change.", "For example: den-admin edit team:lynx --name \"Team Lynx\"");
     const r = await call<{ account: string }>("profile", { account, name, bio });
     done(`Saved ${strong(clean(r.account))}`);
   } },

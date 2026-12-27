@@ -54,7 +54,7 @@ export function checkDisplayName(of: User, text: string): string | null {
   if (!name) return null;
   if (name.length > 40) throw new Refused(400, "A display name has at most 40 characters.");
   if (!/^[\p{L}\p{M}\p{N} .,'’&-]+$/u.test(name)) throw new Refused(400, "Use letters, digits, spaces and . , ' & - in a display name.");
-  if (!of.verified && /lynx\s*(team|lang|den)|official|maintainer|verified/i.test(name.replace(/[.,'’&-]/g, " "))) throw new Refused(400, "Only verified accounts can have a name like this.");
+  if (!of.verified && /lynx\s*(team|lang|den)|team\s*lynx|official|maintainer|verified/i.test(name.replace(/[.,'’&-]/g, " "))) throw new Refused(400, "Only verified accounts can have a name like this.");
   return name;
 }
 export async function updateProfile(db: Database, of: User, displayName: string, bio: string) {

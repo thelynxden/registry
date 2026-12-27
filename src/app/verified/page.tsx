@@ -13,7 +13,7 @@ export default function Page() {
         <h2>What it doesn't mean</h2>
         <p>Nobody has checked the code of a verified account's packages. Read a package before you depend on it, whoever publishes it.</p>
         <h2>What to look for</h2>
-        <p>The badge is always next to the account's name, on its profile and its packages. Lynx's own packages come from <a href="/teams/lynx">Lynx Team</a>. If somebody else claims to be the project, <a className={link} href="https://github.com/thelynxden/registry/issues">report it</a>.</p>
+        <p>The badge is always next to the account's name, on its profile and its packages. Lynx's own packages come from <a href="/teams/lynx">Team Lynx</a>. If somebody else claims to be the project, <a className={link} href="https://github.com/thelynxden/registry/issues">report it</a>.</p>
       </div>
     </div>
   );
