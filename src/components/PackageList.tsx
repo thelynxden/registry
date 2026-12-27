@@ -1,6 +1,7 @@
+import { Download } from "lucide-react";
 import type { Summary } from "../lib/packages.ts";
 import { Time } from "./Time.tsx";
-import { AccountLink, plural } from "./ui.tsx";
+import { AccountLink, withIcon } from "./ui.tsx";
 
 export function PackageList({ packages }: { packages: Summary[] }) {
   return (
@@ -12,7 +13,7 @@ export function PackageList({ packages }: { packages: Summary[] }) {
             <p className="text-slate">{p.description || "No description"}</p>
             {p.keywords.length > 0 && <p className="relative z-10 mt-1 flex w-fit flex-wrap gap-x-3 text-base">{p.keywords.map(k => <a key={k} className="text-eye-deep hover:underline" href={`/packages?topic=${k}`}>{k}</a>)}</p>}
           </div>
-          <p className="text-base text-slate sm:text-right"><AccountLink account={p.owner} plain /><br className="hidden sm:block" /><span className="sm:hidden">, </span><Time date={p.published_at} /><br className="hidden sm:block" /><span className="sm:hidden">, </span>{plural(p.downloads, "download")}</p>
+          <p className="text-base text-slate sm:text-right"><AccountLink account={p.owner} plain /><br className="hidden sm:block" /><span className="sm:hidden">, </span><Time date={p.published_at} /><br className="hidden sm:block" /><span className="sm:hidden">, </span><span className={withIcon} title="Downloads in 30 days"><Download aria-label="Downloads in 30 days" />{p.downloads.toLocaleString("en")}</span></p>
         </li>
       ))}
     </ul>

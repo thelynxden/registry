@@ -1,7 +1,8 @@
+import { ArrowRight, Upload } from "lucide-react";
 import { Command } from "../components/Command.tsx";
 import { PackageList } from "../components/PackageList.tsx";
 import { Search } from "../components/Search.tsx";
-import { AccountLink, Block, link, SideNav, solid, Verified } from "../components/ui.tsx";
+import { AccountLink, Block, link, SideNav, solid, Verified, withIcon } from "../components/ui.tsx";
 import { db } from "../lib/db.ts";
 import { list, siteSettings, topics } from "../lib/packages.ts";
 
@@ -38,7 +39,7 @@ export default async function Home() {
       {packages.length ? (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-12 md:grid-cols-[minmax(0,1fr)_260px]">
           <section>
-            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-4"><h2 className="display text-[1.9rem]">Recently updated</h2><a className={link} href="/packages">All packages</a></div>
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-4"><h2 className="display text-[1.9rem]">Recently updated</h2><a className={`${link} ${withIcon}`} href="/packages">All packages<ArrowRight /></a></div>
             <PackageList packages={packages} />
           </section>
           <aside className="grid content-start gap-8">
@@ -51,7 +52,7 @@ export default async function Home() {
         <div className="rounded-2xl bg-snow p-8">
           <p className="text-xl font-[650]">Nothing is published yet.</p>
           <p className="mt-1 mb-5 text-slate">Yours can be the first package in the Den.</p>
-          <a href="/publish" className={solid}>Publish a package</a>
+          <a href="/publish" className={solid}><Upload />Publish a package</a>
         </div>
       )}
     </>

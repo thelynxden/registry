@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { currentUser } from "../../lib/session.ts";
 import { Menu } from "./Menu.tsx";
@@ -13,7 +14,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <aside className="grid content-start gap-6">
         <div className="flex items-center gap-3"><Avatar account={user} /><div className="min-w-0"><p className="leading-tight font-[650] wrap-anywhere">{user.name}{user.verified && <> <Verified /></>}</p><a className={`text-base ${link}`} href={profile(user)}>Public profile</a></div></div>
         <Menu />
-        <form action={signOut}><button className={outline}>Sign out</button></form>
+        <form action={signOut}><button className={outline}><LogOut />Sign out</button></form>
       </aside>
       <div className="max-w-[760px] min-w-0">{children}</div>
     </div>

@@ -1,10 +1,12 @@
+import { UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findAccount } from "../lib/accounts.ts";
 import { db } from "../lib/db.ts";
 import { list } from "../lib/packages.ts";
+import { Github } from "./brands.tsx";
 import { PackageList } from "./PackageList.tsx";
-import { Avatar, link, plural, title, Verified } from "./ui.tsx";
+import { Avatar, link, plural, title, Verified, withIcon } from "./ui.tsx";
 
 type Kind = "person" | "team";
 const LOGIN = /^[A-Za-z0-9-]{1,39}$/;
@@ -23,7 +25,7 @@ export async function Profile({ kind, login }: { kind: Kind; login: string }) {
         <Avatar account={account} large />
         <div>
           <h1 className={title.replace("clamp(2.2rem,5vw,3.6rem)", "2rem")}>{account.name}{account.verified && <> <Verified /></>}</h1>
-          <p className="mt-1 text-slate">{account.kind === "team" ? "Team" : <a className={link} rel="nofollow noopener" href={`https://github.com/${account.login}`}>{account.login} on GitHub</a>}</p>
+          <p className="mt-1 text-slate">{account.kind === "team" ? <span className={withIcon}><UsersRound />Team</span> : <a className={`${link} ${withIcon}`} rel="nofollow noopener" href={`https://github.com/${account.login}`}><Github />{account.login} on GitHub</a>}</p>
         </div>
         {account.bio && <p className="wrap-anywhere">{account.bio}</p>}
         {account.verified && <p className="text-base text-slate">Verified by the Lynx maintainers. <a className={link} href="/verified">What it means</a></p>}

@@ -1,5 +1,7 @@
+import { BadgeCheck, BookOpen, CircleUserRound, Flag, House, Package, Upload } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Github } from "../components/brands.tsx";
 import { Slash } from "../components/Slash.tsx";
 import { Search } from "../components/Search.tsx";
 import { siteUrl } from "../lib/session.ts";
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 };
 export const viewport = { themeColor: "#e6eaf1" };
 
-const nav = "underline-offset-[0.2em] hover:underline";
+const nav = "inline-flex items-center gap-1.5 underline-offset-[0.2em] hover:underline";
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
@@ -27,10 +29,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           </a>
           <div className="order-last w-full sm:order-none sm:ml-auto sm:w-72"><Search small /></div>
           <nav aria-label="Main" className="ml-auto flex gap-4 sm:ml-0 sm:gap-6">
-            <a className={nav} href="/packages">Browse</a>
-            <a className={nav} href="/publish">Publish</a>
-            <a className={nav} href="https://docs.lynxlang.dev/den">Docs</a>
-            <a className={nav} href="/account">Account</a>
+            <a className={nav} href="/packages"><Package className="max-sm:hidden" />Browse</a>
+            <a className={nav} href="/publish"><Upload className="max-sm:hidden" />Publish</a>
+            <a className={nav} href="https://docs.lynxlang.dev/den"><BookOpen className="max-sm:hidden" />Docs</a>
+            <a className={nav} href="/account"><CircleUserRound className="max-sm:hidden" />Account</a>
           </nav>
         </header>
         <main id="main" className="wrap flex-1 pb-24">{children}</main>
@@ -38,10 +40,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-3">
             <p className="flex-[1_1_320px] text-base text-silver">Packages belong to the people who publish them. Read a package before you depend on it.</p>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-              <a className={nav} href="https://lynxlang.dev">lynxlang.dev</a>
-              <a className={nav} href="/verified">Verified accounts</a>
-              <a className={nav} href="https://github.com/thelynxden/registry">Source</a>
-              <a className={nav} href="https://github.com/thelynxden/registry/issues">Report a package</a>
+              <a className={nav} href="https://lynxlang.dev"><House />lynxlang.dev</a>
+              <a className={nav} href="/verified"><BadgeCheck />Verified accounts</a>
+              <a className={nav} href="https://github.com/thelynxden/registry"><Github />Source</a>
+              <a className={nav} href="https://github.com/thelynxden/registry/issues"><Flag />Report a package</a>
             </nav>
           </div>
         </footer>

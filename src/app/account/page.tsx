@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Github } from "../../components/brands.tsx";
 import { PackageList } from "../../components/PackageList.tsx";
 import { link, solid, title } from "../../components/ui.tsx";
 import { db } from "../../lib/db.ts";
@@ -15,7 +16,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <h1 className={title}>Sign in to publish.</h1>
       <p className="mt-4 mb-7 text-xl/[1.45] text-slate">You need an account only to publish packages. Den sees your public GitHub name and nothing else.</p>
       {failed && Object.hasOwn(FAILED, failed) && <p role="alert" className="mb-5 font-semibold text-error">{FAILED[failed]}</p>}
-      <a href="/auth/login" className={`${solid} text-lg`}>Sign in with GitHub</a>
+      <a href="/auth/login" className={`${solid} text-lg`}><Github />Sign in with GitHub</a>
     </div>
   );
   const { packages } = await list(await db(), { owner: user, sort: "name", size: 100 });

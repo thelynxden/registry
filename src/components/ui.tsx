@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import type { Account } from "../lib/accounts.ts";
 
+/** A link or label with an icon in front of it. */
+export const withIcon = "inline-flex items-center gap-1.5 align-bottom";
 export const link = "underline decoration-eye";
-export const solid = "inline-block rounded-[10px] bg-ink px-5 py-3 font-semibold text-snow hover:bg-eye-deep disabled:opacity-60";
-export const outline = "inline-block rounded-[10px] px-4 py-2 font-semibold shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-ink hover:text-snow";
+export const solid = "inline-flex items-center justify-center gap-2 rounded-[10px] bg-ink px-5 py-3 font-semibold text-snow hover:bg-eye-deep disabled:opacity-60";
+export const outline = "inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2 font-semibold shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-ink hover:text-snow";
 export const field = "w-full rounded-[10px] border-2 border-ink bg-snow px-4 py-2.5 font-normal placeholder:text-slate";
 export const mono = "rounded-[5px] bg-snow/70 px-1.5 py-0.5 font-mono text-[0.9em]";
 export const title = "display text-[clamp(2.2rem,5vw,3.6rem)] wrap-anywhere";
@@ -32,7 +34,7 @@ export function Avatar({ account, large }: { account: Account; large?: boolean }
   return <span aria-hidden className={`${box} grid shrink-0 place-items-center bg-ink font-[750] text-snow [font-stretch:116%]`}>{[...account.name][0]?.toUpperCase()}</span>;
 }
 
-export interface Item { href: string; text: ReactNode; current?: boolean; note?: ReactNode }
+export interface Item { href: string; text: ReactNode; icon?: ReactNode; current?: boolean; note?: ReactNode }
 /** Links down the side, or in rows on a phone. */
 export function SideNav({ label, items, heading }: { label: string; items: Item[]; heading?: boolean }) {
   return (
@@ -41,7 +43,7 @@ export function SideNav({ label, items, heading }: { label: string; items: Item[
       <ul className="flex flex-wrap gap-1 md:grid md:gap-0.5">
         {items.map(i => (
           <li key={i.href}><a href={i.href} aria-current={i.current ? "page" : undefined}
-            className="flex justify-between gap-3 rounded-lg px-3 py-1.5 hover:bg-snow/70 aria-[current]:bg-snow aria-[current]:font-semibold md:-ml-3"><span className="wrap-anywhere">{i.text}</span>{i.note !== undefined && <span className="text-slate">{i.note}</span>}</a></li>
+            className="flex justify-between gap-3 rounded-lg px-3 py-1.5 hover:bg-snow/70 aria-[current]:bg-snow aria-[current]:font-semibold md:-ml-3"><span className={i.icon ? "inline-flex items-center gap-2" : "wrap-anywhere"}>{i.icon}{i.text}</span>{i.note !== undefined && <span className="text-slate">{i.note}</span>}</a></li>
         ))}
       </ul>
     </nav>

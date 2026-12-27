@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Command } from "../../../components/Command.tsx";
@@ -23,7 +24,7 @@ export default async function Page() {
           {tokens.map(t => (
             <li key={t.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
               <div><p className="font-semibold wrap-anywhere">{t.name}{t.admin && <span className="ml-2 rounded-md bg-ink px-2 py-0.5 text-base font-normal text-snow">Site administration</span>}</p><p className="text-base text-slate">Ends with <span className="font-mono">{t.ending}</span>, since <Time date={t.created_at} />, {t.last_used_at ? <>last used <Time date={t.last_used_at} /></> : "never used"}{t.expires_at && <>, until <Time date={t.expires_at} /></>}</p></div>
-              <form action={remove}><input type="hidden" name="id" value={t.id} /><button aria-label={`Sign out ${t.name}`} className={outline}>Sign out</button></form>
+              <form action={remove}><input type="hidden" name="id" value={t.id} /><button aria-label={`Sign out ${t.name}`} className={outline}><LogOut />Sign out</button></form>
             </li>
           ))}
         </ul>
