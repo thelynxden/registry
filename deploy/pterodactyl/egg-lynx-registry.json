@@ -1,0 +1,82 @@
+{
+  "_comment": "The Den package registry, den.lynxlang.dev. Steps: README.md in this directory.",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-27T17:00:00+00:00",
+  "name": "Lynx Den registry",
+  "author": "noreply@lynxlang.dev",
+  "description": "The package registry of the Lynx programming language: a Next.js website and the server that `den add` and `den publish` use. It needs a Postgres database.",
+  "features": null,
+  "docker_images": {
+    "Nodejs 24": "ghcr.io/pterodactyl/yolks:nodejs_24"
+  },
+  "file_denylist": [],
+  "startup": "bash deploy/pterodactyl/start.sh",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\": \"Ready in\"}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\n# Gets the code. The server builds it when it starts, with the server's own memory limit.\nset -e\napt-get update && apt-get install -y --no-install-recommends git ca-certificates\ncd /mnt/server\nif [ -d .git ]; then\n    git -c safe.directory=/mnt/server pull --ff-only\nelif [ -z \"$(ls -A)\" ]; then\n    git clone --branch main https://github.com/thelynxden/registry.git .\nelse\n    echo \"The server has files that are not the registry. Delete them, then reinstall.\"\n    exit 1\nfi\necho \"Installed. Start the server to build it.\"\n",
+      "container": "debian:bookworm-slim",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Address",
+      "description": "The address people use, with https:// and without a slash at the end.",
+      "env_variable": "SITE_URL",
+      "default_value": "https://den.lynxlang.dev",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|url",
+      "field_type": "text"
+    },
+    {
+      "name": "Database",
+      "description": "The Postgres address: postgres://user:password@172.18.0.1:5432/postgres",
+      "env_variable": "DATABASE_URL",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": true,
+      "rules": "required|string|starts_with:postgres://,postgresql://",
+      "field_type": "text"
+    },
+    {
+      "name": "GitHub client ID",
+      "description": "From the GitHub OAuth app that people sign in with.",
+      "env_variable": "GITHUB_CLIENT_ID",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:100",
+      "field_type": "text"
+    },
+    {
+      "name": "GitHub client secret",
+      "description": "From the same app.",
+      "env_variable": "GITHUB_CLIENT_SECRET",
+      "default_value": "",
+      "user_viewable": false,
+      "user_editable": true,
+      "rules": "required|string|max:100",
+      "field_type": "text"
+    },
+    {
+      "name": "Update at start",
+      "description": "1 gets the newest version from GitHub at every start; 0 keeps the one that is installed.",
+      "env_variable": "AUTO_UPDATE",
+      "default_value": "1",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|boolean",
+      "field_type": "text"
+    }
+  ]
+}

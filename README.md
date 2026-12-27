@@ -18,7 +18,7 @@ To try it with Den, set `LYNX_REGISTRY=http://localhost:3000/registry` and `LYNX
 
 ## Hosting
 
-It runs on Vercel with a Postgres database such as Neon. Set the variables in `.env.example`. `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` come from a GitHub OAuth app whose callback URL is `https://den.lynxlang.dev/auth/callback`.
+It runs anywhere with Node.js 22 or newer and Postgres: on a server of your own with [Pterodactyl](deploy/pterodactyl/README.md), or on Vercel with a database such as Neon. Set the variables in `.env.example`. `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` come from a GitHub OAuth app whose callback URL is `https://den.lynxlang.dev/auth/callback`.
 
 Archives are kept in the database. They have at most 4 MB, because Vercel accepts no larger uploads. Move them to object storage when the database gets large.
 
