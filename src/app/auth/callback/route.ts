@@ -1,20 +1,23 @@
 import { timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
 import { db } from "../../../lib/db.ts";
-import { signIn } from "../../../lib/registry.ts";
-import { siteUrl, startSession, takeSignIn } from "../../../lib/session.ts";
+import { signIn } from "../../../lib/accounts.ts";
+import { Refused } from "../../../lib/refused.ts";
+import { returnTo, siteUrl, startSession, takeSignIn } from "../../../lib/session.ts";
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 export async function GET(request: Request) {
   const answer = new URL(request.url).searchParams;
-  const [state = "", verifier = ""] = (await takeSignIn())?.split(".") ?? [];
+  const [state = "", verifier = "", next] = (await takeSignIn())?.split(".") ?? [];
   const code = answer.get("code");
   if (!code || !state || !same(answer.get("state") ?? "", state)) redirect("/account?failed=1");
   const user = await whoIs(code, verifier).catch(error => { console.error("GitHub sign-in failed:", error); return null; });
   if (!user) redirect("/account?failed=1");
-  await startSession(await signIn(await db(), user.id, user.login));
-  redirect("/account");
+  const account = await signIn(await db(), user.id, user.login).catch(error => { if (error instanceof Refused) return null; throw error; });
+  if (!account) redirect("/account?failed=blocked");
+  await startSession(account);
+  redirect(returnTo(next));
 }
 
 /** Exchanges the code and asks GitHub whose it is. The access token is then dropped: nothing else needs it. */

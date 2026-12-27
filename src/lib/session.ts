@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db } from "./db.ts";
-import { createSession, SESSION_DAYS, sessionUser, type User } from "./registry.ts";
+import { createSession, SESSION_DAYS, sessionUser, type User } from "./accounts.ts";
 
 const secure = () => siteUrl().startsWith("https:");
 /** `__Host-` cookies can only be set by this host, over HTTPS. */
@@ -21,6 +21,9 @@ export async function startSession(user: User) {
   (await cookies()).set(name("session"), await createSession(await db(), user), options(SESSION_DAYS * 86400));
 }
 export const forgetSession = async () => { (await cookies()).set(name("session"), "", options(0)); };
+
+/** Where a sign-in may return to. Nothing else, so a link cannot send people to another site. */
+export const returnTo = (next: string | null | undefined) => next && /^\/connect\?code=[B-Z]{4}-[B-Z]{4}$/.test(next) ? next : "/account";
 
 /** What a sign-in that is under way has to come back with. */
 export const rememberSignIn = async (value: string) => { (await cookies()).set(name("signin"), value, options(600)); };

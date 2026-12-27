@@ -10,6 +10,9 @@ import { parse } from "yaml";
 export interface Archive {
   name: string; version: string; description: string; entry: string; readme: string;
   dependencies: Requirement[]; files: { path: string; size: number }[]; sha256: string;
+  license: string; repository: string; keywords: string[];
+  /** How many declarations the Lynx files export, and how many of these have a documentation comment. */
+  exported: number; documented: number;
 }
 export interface Requirement { name: string; version: string }
 
@@ -18,6 +21,7 @@ export class InvalidArchive extends Error {}
 
 export const NAME = /^[a-z][a-z0-9_-]*$/;
 export const MAX_ARCHIVE = 4 * 1024 * 1024;
+export const KEYWORD = /^[a-z0-9][a-z0-9-]{1,23}$/;
 const MAX_UNPACKED = 32 * 1024 * 1024, MAX_FILES = 2000, MAX_README = 256 * 1024, MAX_NAME = 64;
 /** Names that would be taken for the language's own. */
 const RESERVED = new Set(["lynx", "lynxc", "den", "core", "stdlib", "std"]);
@@ -33,8 +37,9 @@ export function checkName(name: string) {
 /** A semantic version, without `v` or build metadata: two versions that differ only there are equal. */
 export const isVersion = (text: string) => semver.valid(text) === text;
 
-export async function readArchive(bytes: Buffer): Promise<Archive> {
-  const texts = new Map<string, string>(), files: Archive["files"] = [], seen = new Set<string>();
+/** Every file of an archive, with the content of those that `wanted` picks. */
+async function unpackArchive(bytes: Buffer, wanted: (path: string) => boolean) {
+  const texts = new Map<string, Buffer>(), files: Archive["files"] = [], seen = new Set<string>();
   let tar: Buffer;
   try {
     tar = await promisify(gunzip)(bytes, { maxOutputLength: MAX_UNPACKED });
@@ -53,22 +58,38 @@ export async function readArchive(bytes: Buffer): Promise<Archive> {
       seen.add(name);
       files.push({ path: name, size });
       if (files.length > MAX_FILES) fail(`the package has more than ${MAX_FILES} files`);
-      if (name === "lynx.yaml" || /^readme\.md$/i.test(name)) {
+      if (wanted(name)) {
         const parts: Buffer[] = [];
         for await (const part of entry) parts.push(part as Buffer);
-        texts.set(name === "lynx.yaml" ? name : "readme", Buffer.concat(parts).toString("utf8"));
+        texts.set(name, Buffer.concat(parts));
       } else entry.resume();
     }
   } catch (error) {
     if (error instanceof InvalidArchive) throw error;
     return fail("the archive is broken");
   }
-  const config = readConfig(texts.get("lynx.yaml") ?? fail("the archive has no lynx.yaml"));
+  return { files, seen, texts };
+}
+
+/** One file of a published archive; null when it has no such file. */
+export async function readFile(archive: Uint8Array, path: string): Promise<Buffer | null> {
+  return (await unpackArchive(Buffer.from(archive), name => name === path)).texts.get(path) ?? null;
+}
+
+const EXPORT = /(\*\/\s*(?:@\w+(?:\([^)\n]{0,200}\))?\s*)*)?^export\s+(?!\{)/gm;
+
+export async function readArchive(bytes: Buffer): Promise<Archive> {
+  const isReadme = (name: string) => /^readme\.md$/i.test(name);
+  const { files, seen, texts } = await unpackArchive(bytes, name => name === "lynx.yaml" || isReadme(name) || name.endsWith(".lynx"));
+  const config = readConfig(texts.get("lynx.yaml")?.toString("utf8") ?? fail("the archive has no lynx.yaml"));
+  let exported = 0, documented = 0;
+  for (const [name, text] of texts) if (name.endsWith(".lynx")) for (const m of text.toString("utf8").matchAll(EXPORT)) { exported++; if (m[1]) documented++; }
+  const readme = [...texts].find(([name]) => isReadme(name))?.[1].toString("utf8") ?? "";
   if (!seen.has(config.entry)) fail(`the module \`${config.entry}\` of \`Source.Entry\` is not in the package`);
   return {
-    ...config, files,
+    ...config, files, exported, documented,
     // Postgres text cannot hold NUL
-    readme: (texts.get("readme") ?? "").replaceAll("\0", "").slice(0, MAX_README),
+    readme: readme.replaceAll("\0", "").slice(0, MAX_README),
     sha256: createHash("sha256").update(bytes).digest("hex"),
   };
 }
@@ -92,6 +113,12 @@ function readConfig(text: string) {
     if (of === name) fail("a package cannot depend on itself");
     return { name: of, version: minimum };
   });
+  const words = Array.isArray(project.Keywords) ? project.Keywords.map(String) : [];
+  if (words.length > 5) fail("a package has at most 5 keywords");
+  for (const word of words) if (!KEYWORD.test(word)) fail(`\`${word}\` is not a keyword: use 2 to 24 lowercase letters, digits and \`-\``);
+  const repository = String(project.Repository ?? "");
+  if (repository && !/^https:\/\/[^\s"'<>]{3,200}$/.test(repository)) fail("`Project.Repository` must be an https:// address");
+  const license = String(project.License ?? "").replaceAll("\0", "").slice(0, 80);
   const entry = String(source.Entry ?? "src/main.lynx").replace(/^\.\//, "");
-  return { name, version, entry, dependencies, description: String(project.Description ?? "").replaceAll("\0", "").slice(0, 300) };
+  return { name, version, entry, dependencies, license, repository, keywords: [...new Set(words)], description: String(project.Description ?? "").replaceAll("\0", "").slice(0, 300) };
 }

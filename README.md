@@ -9,11 +9,13 @@ npm test
 npm run build
 ```
 
-To try it with Den, set `LYNX_REGISTRY=http://localhost:3000/registry` and `LYNX_REGISTRY_TOKEN` to a token from the account page.
+To try it with Den, set `LYNX_REGISTRY=http://localhost:3000/registry` and run `den login`. `DEV_MAINTAINERS=name` makes a test account a maintainer; it does nothing in production.
 
 - `src/app/registry/`: the protocol, described in [Registry.md](https://github.com/thelynxden/lynx/blob/main/docs/Registry.md)
 - `src/lib/archive.ts`: what an uploaded package must look like
-- `src/lib/registry.ts`: users, tokens, packages and search
+- `src/lib/accounts.ts`: people, teams, tokens and signing in; `src/lib/packages.ts`: publishing, lists and search
+- `src/lib/admin.ts`: what maintainers can do, through the command line tool in [admin/](admin/README.md)
+- `src/data/maintainers.ts`: who the maintainers are
 - `schema.sql`: the Postgres tables, created at the first request
 
 ## Hosting
@@ -22,4 +24,4 @@ It runs anywhere with Node.js 22 or newer and Postgres: on a server of your own 
 
 Archives are kept in the database. They have at most 4 MB, because Vercel accepts no larger uploads. Move them to object storage when the database gets large.
 
-Sessions and tokens are stored only as hashes. To remove a harmful package, delete its rows from `versions`, `owners` and `packages`, in that order.
+Sessions and tokens are stored only as hashes. To remove a harmful package, run `den-admin remove <package>`. The tables are brought up to date when the site starts.

@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { refreshPackages } from "./packages.ts";
 
 export interface Queries {
   query<Row = Record<string, unknown>>(text: string, values?: unknown[]): Promise<{ rows: Row[] }>;
@@ -37,6 +38,7 @@ export async function postgres(url: string): Promise<Database> {
     // Two instances that start together must not both create a table
     await q.query("select pg_advisory_xact_lock(7102026)");
     await q.query(schema());
+    await refreshPackages(q);
   });
   return database;
 }
@@ -47,10 +49,12 @@ export async function local(directory?: string): Promise<Database> {
   if (directory) mkdirSync(directory, { recursive: true });
   const lite = await PGlite.create(directory);
   await lite.exec(schema());
-  return {
+  const database: Database = {
     query: (text, values) => lite.query(text, values) as never,
     transaction: work => lite.transaction(tx => work({ query: (text, values) => tx.query(text, values) as never })) as never,
   };
+  await refreshPackages(database);
+  return database;
 }
 
 // Kept across the reloads of the development server

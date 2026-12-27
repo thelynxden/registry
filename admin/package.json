@@ -1,0 +1,25 @@
+{
+  "name": "den-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs den.lynxlang.dev from the command line",
+  "type": "module",
+  "bin": {
+    "den-admin": "src/main.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "setup": "node src/main.ts setup",
+    "check": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "chalk": "^6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
