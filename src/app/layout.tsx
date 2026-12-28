@@ -1,7 +1,7 @@
 import { BadgeCheck, BookOpen, CircleUserRound, Flag, House, Package, Upload } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Github } from "../components/brands.tsx";
+import { Discord, Github } from "../components/brands.tsx";
 import { Slash } from "../components/Slash.tsx";
 import { Search } from "../components/Search.tsx";
 import { siteUrl } from "../lib/session.ts";
@@ -43,6 +43,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               <a className={nav} href="https://lynxlang.dev"><House />lynxlang.dev</a>
               <a className={nav} href="/verified"><BadgeCheck />Verified accounts</a>
               <a className={nav} href="https://github.com/thelynxden/registry"><Github />Source</a>
+              <a className={nav} href="https://discord.lynxlang.dev"><Discord />Discord</a>
               <a className={nav} href="https://github.com/thelynxden/registry/issues"><Flag />Report a package</a>
             </nav>
           </div>
